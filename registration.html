@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Class Group Registration</title>
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    padding: 24px;
+    font-family: Georgia, serif;
+    color: white;
+  }
+
+  /* ── Layout ── */
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    backdrop-filter: blur(20px);
+    padding: 32px;
+  }
+
+  /* ── Typography ── */
+  h1 { font-size: 2.4rem; color: #e8c97e; letter-spacing: 1px; }
+  h2 { font-size: 1.3rem; color: #e8c97e; font-family: Georgia,serif;
+       padding-bottom: 10px; border-bottom: 1px solid rgba(232,201,126,0.25); margin-bottom: 20px; }
+  h3 { font-size: 1.2rem; color: #e8c97e; font-family: Georgia,serif; margin-bottom: 16px; }
+  h4 { font-size: 0.95rem; font-weight: 600; letter-spacing: 1px;
+       text-transform: uppercase; margin-bottom: 12px; font-family: sans-serif; }
+  p  { font-family: sans-serif; }
+  .subtitle { color: rgba(255,255,255,0.5); margin-top: 8px; font-family: sans-serif; font-size: 0.95rem; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; justify-content: center; gap: 12px; margin-bottom: 24px; }
+  .tab-btn {
+    padding: 10px 28px; border-radius: 30px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    background: transparent; color: rgba(255,255,255,0.6);
+    cursor: pointer; font-size: 0.95rem; font-family: sans-serif;
+    transition: all 0.2s;
+  }
+  .tab-btn.active { background: rgba(232,201,126,0.15); border-color: #e8c97e; color: #e8c97e; font-weight: 600; }
+
+  /* ── Inputs ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+  label { color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-bottom: 8px; display: block; font-family: sans-serif; }
+  .input-field {
+    width: 100%; padding: 12px 16px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px; color: white; font-size: 1rem;
+    font-family: sans-serif; outline: none; transition: border-color 0.2s;
+  }
+  .input-field:focus { border-color: #e8c97e; background: rgba(255,255,255,0.1); }
+  .input-field::placeholder { color: rgba(255,255,255,0.35); }
+
+  /* ── Category Buttons ── */
+  .cat-row { display: flex; gap: 16px; margin-bottom: 28px; }
+  .cat-btn {
+    flex: 1; padding: 20px;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 12px; cursor: pointer;
+    background: rgba(255,255,255,0.03);
+    transition: all 0.2s; color: white; text-align: center;
+  }
+  .cat-btn:hover  { border-color: #e8c97e; }
+  .cat-btn.active { border-color: #e8c97e; background: rgba(232,201,126,0.1); }
+  .cat-name { font-family: Georgia,serif; font-size: 1.2rem; color: #e8c97e; margin-bottom: 4px; }
+  .cat-sub  { font-size: 0.85rem; color: rgba(255,255,255,0.5); font-family: sans-serif; }
+
+  /* ── Group Grid ── */
+  #group-section { margin-bottom: 28px; }
+  .group-hint { color: rgba(255,255,255,0.45); font-size: 0.88rem; margin-bottom: 16px; font-family: sans-serif; }
+  .group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .group-card {
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 12px; padding: 16px; cursor: pointer;
+    transition: all 0.2s; background: rgba(255,255,255,0.03);
+  }
+  .group-card:hover:not(.full) { border-color: #e8c97e; background: rgba(232,201,126,0.08); transform: translateY(-2px); }
+  .group-card.selected { border-color: #e8c97e; background: rgba(232,201,126,0.12); }
+  .group-card.full { opacity: 0.45; cursor: not-allowed; }
+  .g-title { font-family: Georgia,serif; font-size: 1.1rem; margin-bottom: 6px; }
+  .g-count { font-size: 0.82rem; color: rgba(255,255,255,0.55); font-family: sans-serif; }
+  .g-status { font-size: 0.8rem; font-weight: 600; font-family: sans-serif; }
+  .g-status.open { color: #4caf50; }
+  .g-status.full-label { color: #e74c3c; }
+  .progress-bar { width:100%; height:5px; background:rgba(255,255,255,0.1); border-radius:3px; margin-top:8px; overflow:hidden; }
+  .progress-fill { height:100%; border-radius:3px; transition:width 0.3s; }
+
+  /* ── Submit Button ── */
+  .btn-gold {
+    width: 100%; padding: 15px;
+    background: linear-gradient(135deg,#e8c97e,#c9a84c);
+    color: #1a1a2e; border: none; border-radius: 10px;
+    font-weight: 700; cursor: pointer; font-family: sans-serif;
+    font-size: 1.05rem; transition: all 0.2s;
+  }
+  .btn-gold:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,201,126,0.3); }
+  .btn-gold:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── Success Box ── */
+  .success-box {
+    background: rgba(76,175,80,0.12);
+    border: 1px solid rgba(76,175,80,0.3);
+    border-radius: 12px; padding: 24px; margin-top: 20px; text-align: center;
+  }
+  .success-icon { font-size: 1.5rem; margin-bottom: 8px; }
+  .success-title { font-family: Georgia,serif; color: #4caf50; font-size: 1.2rem; margin-bottom: 6px; }
+  .success-sub { color: rgba(255,255,255,0.7); font-family: sans-serif; }
+  .success-time { color: rgba(255,255,255,0.4); font-size: 0.85rem; margin-top: 6px; font-family: sans-serif; }
+
+  /* ── Admin Stats ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-box { background: rgba(232,201,126,0.08); border: 1px solid rgba(232,201,126,0.2); border-radius: 12px; padding: 20px; text-align: center; }
+  .stat-label { color: rgba(255,255,255,0.5); font-size: 0.82rem; font-family: sans-serif; margin-bottom: 4px; }
+  .stat-val { font-family: Georgia,serif; color: #e8c97e; font-size: 2.2rem; }
+
+  /* ── Admin Toolbar ── */
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+  .action-btn {
+    padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer;
+    font-size: 0.85rem; font-weight: 600; font-family: sans-serif; transition: all 0.2s;
+  }
+  .action-btn:hover { transform: translateY(-1px); }
+  .btn-green  { background: rgba(76,175,80,0.2);   color: #4caf50; border: 1px solid rgba(76,175,80,0.3)!important; border-style: solid; }
+  .btn-red    { background: rgba(231,76,60,0.15);  color: #e74c3c; border: 1px solid rgba(231,76,60,0.3)!important; }
+  .btn-yellow { background: rgba(232,201,126,0.1); color: #e8c97e; border: 1px solid rgba(232,201,126,0.2)!important; }
+  select {
+    padding: 9px 14px; background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15); border-radius: 8px;
+    color: white; font-size: 0.9rem; cursor: pointer; outline: none; font-family: sans-serif;
+  }
+  select option { background: #1a1a2e; }
+
+  /* ── Table ── */
+  .table-wrap { overflow-x: auto; margin-bottom: 32px; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: rgba(232,201,126,0.1); color: #e8c97e; padding: 12px;
+    text-align: left; font-family: sans-serif; font-size: 0.88rem;
+    font-weight: 600; border-bottom: 1px solid rgba(232,201,126,0.2);
+  }
+  td { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); font-family: sans-serif; font-size: 0.9rem; color: rgba(255,255,255,0.85); }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+  .badge { padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+  .badge-a { background: rgba(100,149,237,0.2); color: #6495ed; border: 1px solid rgba(100,149,237,0.3); }
+  .badge-b { background: rgba(221,110,148,0.2); color: #dd6e94; border: 1px solid rgba(221,110,148,0.3); }
+  .del-row-btn {
+    background: rgba(231,76,60,0.15); border: 1px solid rgba(231,76,60,0.3);
+    color: #e74c3c; padding: 5px 12px; border-radius: 6px; cursor: pointer;
+    font-size: 0.82rem; font-family: sans-serif; white-space: nowrap; transition: all 0.2s;
+  }
+  .del-row-btn:hover { background: rgba(231,76,60,0.3); }
+
+  /* ── Group Overview ── */
+  .overview-group {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 10px 14px; background: rgba(255,255,255,0.03); border-radius: 8px; margin-bottom: 8px;
+  }
+  .ov-title  { font-family: Georgia,serif; color: white; margin-right: 10px; }
+  .ov-count  { color: rgba(255,255,255,0.45); font-size: 0.88rem; font-family: sans-serif; }
+  .ov-names  { font-size: 0.8rem; color: rgba(255,255,255,0.35); margin-top: 3px; font-family: sans-serif; }
+  .ov-status { font-size: 0.82rem; font-weight: 700; font-family: sans-serif; }
+
+  /* ── Overlay / Modal ── */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    display: flex; align-items: center; justify-content: center; z-index: 1000;
+  }
+  .modal {
+    background: #16213e; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 40px; max-width: 380px; width: 90%; text-align: center;
+  }
+  .modal-icon  { font-size: 2.5rem; margin-bottom: 12px; }
+  .modal-title { font-family: Georgia,serif; font-size: 1.5rem; color: #e8c97e; margin-bottom: 8px; }
+  .modal-body  { color: rgba(255,255,255,0.6); margin-bottom: 20px; font-family: sans-serif; font-size: 0.9rem; }
+  .modal-btns  { display: flex; gap: 10px; }
+  .btn-cancel {
+    flex: 1; padding: 12px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.15); background: transparent;
+    color: rgba(255,255,255,0.6); cursor: pointer; font-family: sans-serif;
+  }
+  .btn-danger {
+    flex: 1; padding: 12px; border-radius: 10px;
+    background: linear-gradient(135deg,#e74c3c,#c0392b);
+    color: white; border: none; cursor: pointer; font-weight: 700; font-family: sans-serif;
+  }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed; top: 20px; right: 20px; z-index: 2000;
+    padding: 12px 20px; border-radius: 10px; color: white;
+    font-family: sans-serif; font-weight: 600; font-size: 0.95rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    animation: slideDown 0.3s ease; display: none;
+  }
+  @keyframes slideDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── CSV textarea ── */
+  textarea {
+    width: 100%; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px; color: #c8ffc8; font-family: monospace;
+    font-size: 0.78rem; padding: 12px; resize: vertical; outline: none; margin-top: 12px;
+  }
+
+  /* ── Loading spinner ── */
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.2); border-top-color: #e8c97e; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Misc ── */
+  #register-tab { display: block; }
+  #admin-tab    { display: none;  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <!-- Header -->
+  <div style="text-align:center; margin-bottom:32px;">
+    <h1>📚 Class Group Registration</h1>
+    <p class="subtitle" id="subtitle">Choose Category A or B, then pick one of 15 groups (max 10 students each)</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" id="btn-register" onclick="switchTab('register')">📝 Register</button>
+    <button class="tab-btn"        id="btn-admin"    onclick="openAdmin()">🔒 Admin View</button>
+  </div>
+
+  <!-- ══ REGISTER TAB ══ -->
+  <div id="register-tab">
+    <div class="card">
+
+      <!-- Student Info -->
+      <h2>Student Information</h2>
+      <div class="grid2">
+        <div>
+          <label>Full Name *</label>
+          <input class="input-field" id="inp-name" placeholder="Enter your full name" />
+        </div>
+        <div>
+          <label>Student ID *</label>
+          <input class="input-field" id="inp-id" placeholder="Enter your student ID" />
+        </div>
+      </div>
+
+      <!-- Category -->
+      <h2>Choose Category</h2>
+      <div class="cat-row" id="cat-row">
+        <button class="cat-btn" id="cat-A" onclick="selectCategory('A')">
+          <div class="cat-name">Category A</div>
+          <div class="cat-sub">Groups A1 – A15</div>
+        </button>
+        <button class="cat-btn" id="cat-B" onclick="selectCategory('B')">
+          <div class="cat-name">Category B</div>
+          <div class="cat-sub">Groups B1 – B15</div>
+        </button>
+      </div>
+
+      <!-- Group picker -->
+      <div id="group-section" style="display:none; margin-bottom:28px;">
+        <h2>Select Your Group</h2>
+        <p class="group-hint">Click on an available group to select it</p>
+        <div class="group-grid" id="group-grid"></div>
+      </div>
+
+      <!-- Submit -->
+      <button class="btn-gold" id="submit-btn" disabled onclick="handleSubmit()">Complete Registration</button>
+
+      <!-- Success -->
+      <div class="success-box" id="success-box" style="display:none;">
+        <div class="success-icon">✅</div>
+        <div class="success-title">Registration Successful!</div>
+        <div class="success-sub">Added to <strong id="success-group" style="color:#e8c97e;"></strong></div>
+        <div class="success-time" id="success-time"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ADMIN TAB ══ -->
+  <div id="admin-tab">
+    <div class="card">
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">Total Registered</div><div class="stat-val" id="stat-total">0</div></div>
+        <div class="stat-box"><div class="stat-label">Groups Filled</div><div class="stat-val" id="stat-full">0</div></div>
+        <div class="stat-box"><div class="stat-label">Available Slots</div><div class="stat-val" id="stat-slots">300</div></div>
+        <div class="stat-box"><div class="stat-label">Fill Rate</div><div class="stat-val" id="stat-rate">0%</div></div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <button class="action-btn btn-green"  onclick="exportCSV()">📥 Export CSV</button>
+        <button class="action-btn btn-red"    onclick="confirmClearAll()">🗑️ Clear All</button>
+        <button class="action-btn btn-yellow" onclick="loadData()">🔄 Refresh</button>
+        <input class="input-field" id="search" style="max-width:260px;" placeholder="🔍 Search by name or ID…" oninput="renderTable()" />
+        <select id="filter-cat" onchange="onFilterCat()">
+          <option value="">All Categories</option>
+          <option value="A">Category A</option>
+          <option value="B">Category B</option>
+        </select>
+        <select id="filter-group" onchange="renderTable()">
+          <option value="">All Groups</option>
+        </select>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table id="reg-table">
+          <thead><tr>
+            <th>#</th><th>Name</th><th>Student ID</th><th>Category</th><th>Group</th><th>Registered At</th><th>Action</th>
+          </tr></thead>
+          <tbody id="reg-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Group Overview -->
+      <h3>Group Overview</h3>
+      <div id="overview-a" style="margin-bottom:24px;"></div>
+      <div id="overview-b"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODALS ══ -->
+
+<!-- Password Modal -->
+<div class="overlay" id="pw-modal" style="display:none;">
+  <div class="modal">
+    <div class="modal-icon">🔐</div>
+    <div class="modal-title">Admin Access</div>
+    <p class="modal-body">Enter the admin password</p>
+    <input class="input-field" id="pw-input" type="password" placeholder="Password" style="margin-bottom:12px; text-align:center;"
+           onkeydown="if(event.key==='Enter') checkPw()" />
+    <p id="pw-error" style="color:#e74c3c; font-size:0.88rem; margin-bottom:12px; display:none; font-family:sans-serif;">Incorrect password.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closePwModal()">Cancel</button>
+      <button class="btn-gold" style="flex:1;" onclick="checkPw()">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Row Modal -->
+<div class="overlay" id="del-modal" style="display:none;">
+  <div class="modal">
+    <div class="modal-icon">⚠️</div>
+    <div class="modal-title">Delete Registration?</div>
+    <p class="modal-body">This will permanently remove <strong id="del-name" style="color:white;"></strong> from the system.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="document.getElementById('del-modal').style.display='none'">Cancel</button>
+      <button class="btn-danger" onclick="doDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Clear All Modal -->
+<div class="overlay" id="clear-modal" style="display:none;">
+  <div class="modal">
+    <div class="modal-icon">🚨</div>
+    <div class="modal-title" style="color:#e74c3c;">Clear All Data?</div>
+    <p class="modal-body" id="clear-body">This will permanently delete all registrations.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="document.getElementById('clear-modal').style.display='none'">Cancel</button>
+      <button class="btn-danger" onclick="doClearAll()">Delete Everything</button>
+    </div>
+  </div>
+</div>
+
+<!-- CSV Modal -->
+<div class="overlay" id="csv-modal" style="display:none;">
+  <div class="modal" style="max-width:700px; width:95%;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div class="modal-title" style="margin:0;">📋 CSV Export</div>
+      <button style="background:none; border:none; color:rgba(255,255,255,0.5); cursor:pointer; font-size:1.5rem;" onclick="document.getElementById('csv-modal').style.display='none'">✕</button>
+    </div>
+    <p class="modal-body" style="margin-bottom:0;">Copy and paste into Excel or Google Sheets.</p>
+    <textarea id="csv-text" rows="14" readonly onclick="this.select()"></textarea>
+    <button class="btn-gold" style="margin-top:12px;" onclick="copyCSV()">📋 Copy to Clipboard</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// CONFIG  — paste your deployed Apps Script URL here
+// ══════════════════════════════════════════════════
+const SCRIPT_URL   = 'https://script.google.com/macros/s/AKfycbw82p8O769e-1Tlm0NAswJW7FMbCnsajlNhgOFbF7DJ6oZ0HKBMmQFWROf9Ei2LXzxWKw/exec';  // 🔁 Replace!
+const ADMIN_PW     = 'ddx2026';
+const CATEGORIES   = ['A', 'B'];
+const GROUPS       = 15;
+const MAX_PER      = 10;
+const TOTAL_CAP    = CATEGORIES.length * GROUPS * MAX_PER;
+
+// ── State ──
+let registrations = [];
+let selCategory   = null;
+let selGroup      = null;
+let deleteTarget  = null;
+let adminAuth     = false;
+
+// ══ API helpers ══════════════════════════════════
+async function apiGet(action) {
+  const r = await fetch(`${SCRIPT_URL}?action=${action}`);
+  return r.json();
+}
+async function apiPost(payload) {
+  const r = await fetch(SCRIPT_URL, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    headers: { 'Content-Type': 'text/plain' }   // avoid CORS preflight
+  });
+  return r.json();
+}
+
+// ══ Load data ════════════════════════════════════
+async function loadData() {
+  setSubtitle('<span class="spinner"></span>Loading…');
+  try {
+    const d = await apiGet('getAll');
+    registrations = d.registrations || [];
+    setSubtitle('Choose Category A or B, then pick one of 15 groups (max 10 students each)');
+    renderGroupGrid();
+    if (adminAuth) renderAdmin();
+  } catch (e) {
+    setSubtitle('⚠️ Could not reach the server. Check your SCRIPT_URL.');
+    showToast('Connection error', 'error');
+  }
+}
+
+// ══ Tabs ═════════════════════════════════════════
+function switchTab(t) {
+  document.getElementById('register-tab').style.display = t === 'register' ? 'block' : 'none';
+  document.getElementById('admin-tab').style.display    = t === 'admin'    ? 'block' : 'none';
+  document.getElementById('btn-register').classList.toggle('active', t === 'register');
+  document.getElementById('btn-admin').classList.toggle('active', t === 'admin');
+}
+function openAdmin() {
+  if (adminAuth) { switchTab('admin'); loadData(); }
+  else document.getElementById('pw-modal').style.display = 'flex';
+}
+function closePwModal() {
+  document.getElementById('pw-modal').style.display = 'none';
+  document.getElementById('pw-input').value = '';
+  document.getElementById('pw-error').style.display = 'none';
+}
+function checkPw() {
+  if (document.getElementById('pw-input').value === ADMIN_PW) {
+    adminAuth = true; closePwModal(); switchTab('admin'); loadData();
+  } else {
+    document.getElementById('pw-error').style.display = 'block';
+    document.getElementById('pw-input').value = '';
+  }
+}
+
+// ══ Category & Group selection ═══════════════════
+function selectCategory(cat) {
+  selCategory = cat; selGroup = null;
+  document.getElementById('cat-A').classList.toggle('active', cat === 'A');
+  document.getElementById('cat-B').classList.toggle('active', cat === 'B');
+  document.getElementById('group-section').style.display = 'block';
+  renderGroupGrid();
+  updateSubmit();
+}
+function groupCount(cat, num) { return registrations.filter(r => r.category === cat && r.group == num).length; }
+function groupFull(cat, num)  { return groupCount(cat, num) >= MAX_PER; }
+function renderGroupGrid() {
+  if (!selCategory) return;
+  const grid = document.getElementById('group-grid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= GROUPS; i++) {
+    const cnt  = groupCount(selCategory, i);
+    const full = cnt >= MAX_PER;
+    const sel  = selGroup === i;
+    const pct  = (cnt / MAX_PER) * 100;
+    const div  = document.createElement('div');
+    div.className = 'group-card' + (full ? ' full' : '') + (sel ? ' selected' : '');
+    div.innerHTML = `
+      <div class="g-title" style="color:${sel ? '#e8c97e' : 'white'}">${selCategory}${i}</div>
+      <div class="g-count">${cnt}/${MAX_PER} members</div>
+      <div class="g-status ${full ? 'full-label' : 'open'}">${full ? 'FULL' : cnt === 0 ? 'Empty' : 'Open'}</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${full ? '#e74c3c' : 'linear-gradient(90deg,#e8c97e,#c9a84c)'}"></div></div>`;
+    if (!full) div.onclick = () => selectGroup(i);
+    grid.appendChild(div);
+  }
+}
+function selectGroup(num) { selGroup = num; renderGroupGrid(); updateSubmit(); }
+function updateSubmit() {
+  document.getElementById('submit-btn').disabled =
+    !(selCategory && selGroup &&
+      document.getElementById('inp-name').value.trim() &&
+      document.getElementById('inp-id').value.trim());
+}
+document.getElementById('inp-name').addEventListener('input', updateSubmit);
+document.getElementById('inp-id').addEventListener('input', updateSubmit);
+
+// ══ Submit ═══════════════════════════════════════
+async function handleSubmit() {
+  const name = document.getElementById('inp-name').value.trim();
+  const sid  = document.getElementById('inp-id').value.trim();
+  if (!name || !sid || !selCategory || !selGroup) { showToast('Please fill in all fields.', 'error'); return; }
+  if (groupFull(selCategory, selGroup)) { showToast('This group is now full!', 'error'); return; }
+
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('submit-btn').innerHTML = '<span class="spinner"></span>Saving…';
+
+  try {
+    const d = await apiPost({ action: 'register', name, studentId: sid, category: selCategory, group: selGroup });
+    if (d.error) { showToast(d.error, 'error'); }
+    else {
+      registrations.push({ id: d.id, name, studentId: sid, category: selCategory, group: selGroup, timestamp: d.timestamp });
+      const grp = `${selCategory}${selGroup}`;
+      document.getElementById('success-group').textContent = grp;
+      document.getElementById('success-time').textContent  = d.timestamp;
+      document.getElementById('success-box').style.display = 'block';
+      setTimeout(() => document.getElementById('success-box').style.display = 'none', 5000);
+      document.getElementById('inp-name').value = '';
+      document.getElementById('inp-id').value   = '';
+      selCategory = null; selGroup = null;
+      document.getElementById('cat-A').classList.remove('active');
+      document.getElementById('cat-B').classList.remove('active');
+      document.getElementById('group-section').style.display = 'none';
+    }
+  } catch { showToast('Connection error. Try again.', 'error'); }
+
+  document.getElementById('submit-btn').disabled = false;
+  document.getElementById('submit-btn').textContent = 'Complete Registration';
+}
+
+// ══ Admin render ══════════════════════════════════
+function renderAdmin() {
+  const total = registrations.length;
+  let fullCnt = 0;
+  CATEGORIES.forEach(c => { for (let i = 1; i <= GROUPS; i++) if (groupFull(c, i)) fullCnt++; });
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-full').textContent  = fullCnt;
+  document.getElementById('stat-slots').textContent = TOTAL_CAP - total;
+  document.getElementById('stat-rate').textContent  = Math.round(total / TOTAL_CAP * 100) + '%';
+
+  rebuildGroupFilter();
+  renderTable();
+  renderOverview();
+}
+function rebuildGroupFilter() {
+  const cat  = document.getElementById('filter-cat').value;
+  const cats = cat ? [cat] : CATEGORIES;
+  const sel  = document.getElementById('filter-group');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">All Groups</option>';
+  cats.forEach(c => {
+    for (let i = 1; i <= GROUPS; i++) {
+      const o = document.createElement('option');
+      o.value = `${c}-${i}`;
+      o.textContent = `${c}${i} (${groupCount(c, i)})`;
+      sel.appendChild(o);
+    }
+  });
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+function onFilterCat() { rebuildGroupFilter(); renderTable(); }
+function renderTable() {
+  const search = document.getElementById('search').value.toLowerCase();
+  const fCat   = document.getElementById('filter-cat').value;
+  const fGrp   = document.getElementById('filter-group').value;
+
+  const filtered = registrations.filter(r => {
+    if (search && !r.name.toLowerCase().includes(search) && !r.studentId.toLowerCase().includes(search)) return false;
+    if (fCat && r.category !== fCat) return false;
+    if (fGrp) { const [c, n] = fGrp.split('-'); if (r.category !== c || r.group != n) return false; }
+    return true;
+  });
+
+  const tbody = document.getElementById('reg-tbody');
+  tbody.innerHTML = '';
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:48px; color:rgba(255,255,255,0.3);">No registrations found</td></tr>`;
+    return;
+  }
+  filtered.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="color:rgba(255,255,255,0.4)">${i + 1}</td>
+      <td style="font-weight:600; color:white">${r.name}</td>
+      <td style="color:rgba(255,255,255,0.65)">${r.studentId}</td>
+      <td><span class="badge badge-${r.category.toLowerCase()}">Category ${r.category}</span></td>
+      <td><span class="badge badge-${r.category.toLowerCase()}">${r.category}${r.group}</span></td>
+      <td style="color:rgba(255,255,255,0.45); font-size:0.85rem">${r.timestamp}</td>
+      <td><button class="del-row-btn" onclick="confirmDelete(${r.id},'${r.name.replace(/'/g,"\\'")}')">🗑️ Delete</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+function renderOverview() {
+  CATEGORIES.forEach(cat => {
+    const el = document.getElementById(`overview-${cat.toLowerCase()}`);
+    el.innerHTML = `<h4 style="color:${cat === 'A' ? '#6495ed' : '#dd6e94'}"">Category ${cat}</h4>`;
+    for (let i = 1; i <= GROUPS; i++) {
+      const cnt     = groupCount(cat, i);
+      const full    = cnt >= MAX_PER;
+      const members = registrations.filter(r => r.category === cat && r.group == i).map(r => r.name).join(', ');
+      const div = document.createElement('div');
+      div.className = 'overview-group';
+      div.style.borderLeft = `3px solid ${full ? '#e74c3c' : cat === 'A' ? '#6495ed' : '#dd6e94'}`;
+      div.innerHTML = `
+        <div>
+          <span class="ov-title">${cat}${i}</span>
+          <span class="ov-count">${cnt}/${MAX_PER} members</span>
+          ${members ? `<div class="ov-names">${members}</div>` : ''}
+        </div>
+        <span class="ov-status" style="color:${full ? '#e74c3c' : '#4caf50'}">${full ? 'FULL' : 'Open'}</span>`;
+      el.appendChild(div);
+    }
+  });
+}
+
+// ══ Delete ════════════════════════════════════════
+function confirmDelete(id, name) {
+  deleteTarget = id;
+  document.getElementById('del-name').textContent = name;
+  document.getElementById('del-modal').style.display = 'flex';
+}
+async function doDelete() {
+  document.getElementById('del-modal').style.display = 'none';
+  try {
+    const d = await apiPost({ action: 'delete', id: deleteTarget });
+    if (d.error) { showToast(d.error, 'error'); return; }
+    registrations = registrations.filter(r => r.id != deleteTarget);
+    showToast('Registration deleted.');
+    renderAdmin();
+  } catch { showToast('Connection error', 'error'); }
+}
+
+// ══ Clear all ═════════════════════════════════════
+function confirmClearAll() {
+  document.getElementById('clear-body').innerHTML =
+    `This will permanently delete all <strong style="color:#e8c97e">${registrations.length} registrations</strong>. This cannot be undone.`;
+  document.getElementById('clear-modal').style.display = 'flex';
+}
+async function doClearAll() {
+  document.getElementById('clear-modal').style.display = 'none';
+  try {
+    const d = await apiPost({ action: 'clearAll' });
+    if (d.error) { showToast(d.error, 'error'); return; }
+    registrations = [];
+    showToast('All registrations cleared.');
+    renderAdmin();
+  } catch { showToast('Connection error', 'error'); }
+}
+
+// ══ CSV ═══════════════════════════════════════════
+function exportCSV() {
+  if (!registrations.length) { showToast('No data to export!', 'error'); return; }
+  const sorted = [...registrations].sort((a, b) => {
+    if (a.category !== b.category) return a.category.localeCompare(b.category);
+    if (a.group != b.group) return a.group - b.group;
+    return a.name.localeCompare(b.name);
+  });
+  let csv = 'Category,Group,Student Name,Student ID,Registration Time\n';
+  sorted.forEach(r => { csv += `${r.category},${r.group},"${(r.name+'').replace(/"/g,'""')}","${r.studentId}","${r.timestamp}"\n`; });
+  csv += '\nGroup Summary\nCategory,Group,Members,Status\n';
+  CATEGORIES.forEach(cat => { for (let i = 1; i <= GROUPS; i++) { const cnt = groupCount(cat, i); csv += `${cat},${i},${cnt},${cnt >= MAX_PER ? 'FULL' : 'Open'}\n`; } });
+
+  try {
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = `class_groups_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url); showToast('CSV downloaded!');
+  } catch {
+    document.getElementById('csv-text').value = csv;
+    document.getElementById('csv-modal').style.display = 'flex';
+  }
+}
+function copyCSV() {
+  const t = document.getElementById('csv-text').value;
+  navigator.clipboard?.writeText(t).then(() => { showToast('Copied!'); document.getElementById('csv-modal').style.display = 'none'; });
+}
+
+// ══ Toast ═════════════════════════════════════════
+function showToast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = (type === 'error' ? '❌ ' : '✅ ') + msg;
+  el.style.background = type === 'error' ? 'rgba(231,76,60,0.97)' : 'rgba(76,175,80,0.97)';
+  el.style.display = 'block';
+  el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'slideDown 0.3s ease';
+  setTimeout(() => { el.style.display = 'none'; }, 3500);
+}
+
+function setSubtitle(html) { document.getElementById('subtitle').innerHTML = html; }
+
+// ══ Boot ══════════════════════════════════════════
+loadData();
+</script>
+</body>
+</html>
